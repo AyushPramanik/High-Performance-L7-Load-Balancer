@@ -78,8 +78,8 @@ header_limit: 16384
 timeout_ms: 5000
 shutdown_timeout_ms: 10000
 backends:
-  - {id: a, address: 127.0.0.1, port: 8081, weight: 1}
-  - {id: b, address: 127.0.0.1, port: 8082, weight: 2}
+  - { id: a, address: 127.0.0.1, port: 8081, weight: 1 }
+  - { id: b, address: 127.0.0.1, port: 8082, weight: 2 }
 ```
 
 Algorithm values: `round_robin`, `weighted_round_robin`, `least_requests`, `p2c`, `consistent_hash`, `adaptive`. Consistent hashing uses the exact request target, including its query string. Weights apply to weighted round robin and adaptive routing. Weighted round robin uses contiguous slots, which gives the configured distribution but can produce bursts. Scheduling reads atomic counters; selection and request accounting are separate, so least-request routing is approximate under concurrency.

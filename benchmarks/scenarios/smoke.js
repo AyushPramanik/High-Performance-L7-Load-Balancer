@@ -7,5 +7,5 @@ export const options = {
 };
 export default function () {
   const response = http.get(`${__ENV.TARGET || 'http://127.0.0.1:8080'}/hello`);
-  check(response, { 'HTTP 200': r => r.status === 200 });
+  check(response, { 'HTTP 200': (r) => r.status === 200 });
 }
