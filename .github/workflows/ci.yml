@@ -1,0 +1,29 @@
+name: build-and-test
+on: [push, pull_request]
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [Debug, Release, asan, tsan]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build libboost-all-dev libyaml-cpp-dev libspdlog-dev libgtest-dev python3
+      - name: Configure
+        shell: bash
+        run: |
+          args=(-DCMAKE_BUILD_TYPE=Debug)
+          case '${{ matrix.mode }}' in
+            Release) args=(-DCMAKE_BUILD_TYPE=Release);;
+            asan) args+=(-DLB_ASAN=ON);;
+            tsan) args+=(-DLB_TSAN=ON);;
+          esac
+          cmake -S . -B build -G Ninja "${args[@]}"
+      - run: cmake --build build -j2
+      - run: ctest --test-dir build --output-on-failure
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1
+          TSAN_OPTIONS: halt_on_error=1

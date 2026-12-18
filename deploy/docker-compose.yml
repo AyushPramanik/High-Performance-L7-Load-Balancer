@@ -1,0 +1,25 @@
+services:
+  proxy:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: [/etc/loadbalancer.yaml]
+    volumes:
+      - ./loadbalancer.yaml:/etc/loadbalancer.yaml:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    stop_grace_period: 15s
+  backend-a:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    entrypoint: [example_backend]
+    command: ["8081", backend-a]
+    network_mode: "service:proxy"
+  backend-b:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    entrypoint: [example_backend]
+    command: ["8082", backend-b]
+    network_mode: "service:proxy"
